@@ -46,7 +46,9 @@ only what the viewmodel has — surfaces and combined IPAdic POS
   phrase's role. The conjunct inherits its label from the next sibling on
   the same head — computable because labels run after the parse.
 - **Clauses**: before a noun → relative clause (a trailing 読点 signals
-  連用中止 → linked clause instead); otherwise → linked clause.
+  連用中止 → linked clause instead); otherwise → linked clause. A サ変 noun
+  directly followed by its verb counts as a verb here, not a noun (早く
+  before 準備する is a linked clause; 新しい before 発表によると is relative).
 
 ## Measured accuracy
 
@@ -84,7 +86,7 @@ cd ../ayaki && npx tsx scripts/relation-eval.ts # dev-set measurement
 npx tsx scripts/relation-eval.ts path/to/ja_gsd-ud-train.conllu
 ```
 
-With the shipped rules this prints ≈92.4% learner-label accuracy on the
+With the shipped rules this prints ≈92.7% learner-label accuracy on the
 dev split (slightly above the pre-topic-deviation 91.9% research figure,
 because topic widens acceptance).
 

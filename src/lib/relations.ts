@@ -115,6 +115,15 @@ function isAdverbialNoun(ms: M[]): boolean {
   return pos(m) === '副詞' || (pos(m) === '名詞' && detail(m) === '副詞可能')
 }
 
+/** サ変 noun used as a verb (準備する, 意気投合し). The verb must follow the noun
+ *  directly: in 発表によると it belongs to the particle expression instead. */
+function isVerbalNoun(ms: M[]): boolean {
+  const ch = contentHead(ms)
+  if (pos(ch) !== '名詞' || detail(ch) !== 'サ変接続') return false
+  const next = ms.slice(ms.indexOf(ch)).find((m) => pos(m) !== '名詞' && pos(m) !== '記号')
+  return next !== undefined && pos(next) === '動詞'
+}
+
 export function bunsetsuRelation(all: RelationInput[], i: number): RelationLabel | null {
   const d = all[i].morphemes
   if (d.every((m) => pos(m) === '記号')) return null
@@ -124,12 +133,14 @@ export function bunsetsuRelation(all: RelationInput[], i: number): RelationLabel
   const hHead = contentHead(h)
   // adverbial vs nounmod hinges on the head predicating; a root noun with
   // no copula (実兄。) still predicates, as does a サ変 noun used verbally
+  const headIsVerbalNoun = isVerbalNoun(h)
   const headIsPred =
     pos(hHead) === '動詞' || pos(hHead) === '形容詞' ||
-    (pos(hHead) === '名詞' && detail(hHead) === 'サ変接続' && h.some((m) => pos(m) === '動詞')) ||
+    headIsVerbalNoun ||
     h.some((m) => pos(m) === '助動詞') ||
     all[headIdx].head === null
-  const headIsNoun = pos(hHead) === '名詞'
+  // 準備する is a verb: a clause before it is linked, not relative
+  const headIsNoun = pos(hHead) === '名詞' && !headIsVerbalNoun
   const clausal = isClausal(d)
   const last = d[d.length - 1]
   const endsComma = last !== undefined && pos(last) === '記号' && detail(last) === '読点'
