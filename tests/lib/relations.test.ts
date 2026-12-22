@@ -144,6 +144,31 @@ describe('bunsetsuRelation particle-less rules', () => {
     const all = [b(1, ['夕子', '名詞・固有名詞'], ['と', '助詞・格助詞']), b(null, ['意気投合', '名詞・サ変接続'], ['し', '動詞・自立'], ['、', '記号・読点'])]
     expect(bunsetsuRelation(all, 0)).toBe('adverbial')
   })
+  it('clause before a サ変 noun + verb head → linked clause (早く準備する)', () => {
+    const all = [b(1, ['早く', '形容詞・自立']), b(null, ['準備', '名詞・サ変接続'], ['する', '動詞・自立'], ['。', '記号・句点'])]
+    expect(bunsetsuRelation(all, 0)).toBe('linkedclause')
+  })
+  it('clause before a サ変 noun without a verb → relative clause (新しい発表を)', () => {
+    const all = [b(1, ['新しい', '形容詞・自立']), b(2, ['発表', '名詞・サ変接続'], ['を', '助詞・格助詞']), PRED]
+    expect(bunsetsuRelation(all, 0)).toBe('relclause')
+  })
+  it('によると does not turn its サ変 noun into a verb (新しい発表によると)', () => {
+    const all = [
+      b(1, ['新しい', '形容詞・自立']),
+      b(2, ['発表', '名詞・サ変接続'], ['に', '助詞・格助詞'], ['よる', '動詞・自立'], ['と', '助詞・接続助詞'], ['、', '記号・読点']),
+      PRED,
+    ]
+    expect(bunsetsuRelation(all, 0)).toBe('relclause')
+  })
+  it('の before a サ変 noun + verb head marks the subject (友達の経営する店)', () => {
+    const all = [
+      b(1, ['友達', '名詞・一般'], ['の', '助詞・格助詞']),
+      b(2, ['経営', '名詞・サ変接続'], ['する', '動詞・自立']),
+      b(3, ['店', '名詞・一般'], ['に', '助詞・格助詞']),
+      PRED,
+    ]
+    expect(bunsetsuRelation(all, 0)).toBe('subject')
+  })
   it('symbol-only bunsetsu → null', () => {
     const all = [b(1, ['「', '記号・括弧開']), PRED]
     expect(bunsetsuRelation(all, 0)).toBeNull()
