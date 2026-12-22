@@ -86,9 +86,12 @@ cd ../ayaki && npx tsx scripts/relation-eval.ts # dev-set measurement
 npx tsx scripts/relation-eval.ts path/to/ja_gsd-ud-train.conllu
 ```
 
-With the shipped rules this prints ≈92.7% learner-label accuracy on the
-dev split (slightly above the pre-topic-deviation 91.9% research figure,
-because topic widens acceptance).
+With the shipped rules and a sasara 0.5.0 checkout this prints ≈92.6%
+learner-label accuracy on the dev split and ≈92.8% on the train split
+(slightly above the pre-topic-deviation 91.9% research figure, because
+topic widens acceptance). A 0.2.0 checkout gives 92.7% and 93.0%: it
+drops the ~5% of sentences whose gold bunsetsu don't fit IPAdic token
+boundaries, while newer versions merge those bunsetsu and keep them.
 
 The script imports the shipped labeler, so it measures exactly what the
 app displays; run it after any rule change.

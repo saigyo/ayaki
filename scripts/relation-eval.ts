@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { bunsetsuRelation, type RelationInput, type RelationLabel } from '../src/lib/relations'
 import { combinePos } from '../src/lib/pos'
+import { goldDeprels, type GoldBunsetsu } from './gold-deprels'
 
 const sasaraDir = resolve(process.argv[3] ?? '../sasara')
 const conllu = process.argv[2] ?? resolve(sasaraDir, 'train/data/ja_gsd-ud-dev.conllu')
@@ -34,8 +35,7 @@ const GOLD_GROUPS: Record<RelationLabel, string[]> = {
   predicate: ['root'],
 }
 
-interface GoldB { start: number; end: number; head: number | null; deprel: string }
-interface GoldSent { text: string; bunsetsu: GoldB[] }
+interface GoldSent { text: string; bunsetsu: GoldBunsetsu[] }
 
 function parseMisc(misc: string): Map<string, string> {
   const m = new Map<string, string>()
@@ -80,7 +80,7 @@ function parseGold(source: string): GoldSent[] {
     }
     const bunsetsuOf = new Map<number, number>()
     groups.forEach((g, gi) => { for (const t of g) bunsetsuOf.set(t.id, gi) })
-    const bunsetsu: GoldB[] = []
+    const bunsetsu: GoldBunsetsu[] = []
     let malformed = false
     for (const g of groups) {
       const ids = new Set(g.map((t) => t.id))
@@ -121,10 +121,11 @@ async function main() {
       head: b.head,
       morphemes: b.tokens.map((t) => ({ surface: t.surface_form, posJa: combinePos(t.pos, t.pos_detail_1) })),
     }))
+    const deprels = goldDeprels(g.bunsetsu, a.bunsetsu.map((b) => b.tokens.reduce((n, t) => n + t.surface_form.length, 0)))
     for (let i = 0; i < input.length; i++) {
       const headIdx = input[i].head
       if (headIdx !== null && headIdx < i) continue // leftward gold arc (UD coordination) — sasara never produces these
-      const gold = g.bunsetsu[i].deprel
+      const gold = deprels[i]
       const pred = bunsetsuRelation(input, i)
       total++
       const ok = pred === null ? gold === 'punct' : GOLD_GROUPS[pred].includes(gold)
